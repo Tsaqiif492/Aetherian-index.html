@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aetherian</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #e8c97a;
+            --gold-dim: rgba(201,168,76,0.15);
+            --navy: #0d1b2a;
+            --navy-mid: #152236;
+            --navy-light: #1e3250;
+            --cream: #f5f0e8;
+            --cream-dark: #e8e0d0;
+            --white: #fdfcfa;
+            --text-dark: #0d1b2a;
+            --text-mid: #4a5568;
+            --text-light: #8a94a6;
+            --crimson: #8b1a2e;
+            --crimson-bright: #c41e3a;
+            --glass: rgba(255,255,255,0.04);
+            --glass-border: rgba(201,168,76,0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text-dark);
+            background: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* ====== CUSTOM CURSOR ====== */
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease, width 0.2s, height 0.2s, opacity 0.2s;
+        }
+        .cursor-ring {
+            width: 36px; height: 36px;
+            border: 1.5px solid rgba(201,168,76,0.5);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 99998;
+            transform: translate(-50%, -50%);
+            transition: left 0.12s ease-out, top 0.12s ease-out, width 0.3s, height 0.3s, background 0.3s;
+        }
+        .cursor-ring.hovering {
+            width: 60px; height: 60px;
+            background: rgba(201,168,76,0.08);
+            border-color: var(--gold);
+        }
+
+        /* ====== LOADING SCREEN ====== */
+        #loadScreen {
+            position: fixed; inset: 0;
+            background: var(--navy);
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        #loadScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .load-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 52px;
+            font-weight: 300;
+            color: var(--white);
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: loadFadeIn 0.8s ease 0.3s forwards;
+        }
+        .load-logo span { color: var(--gold); }
+        .load-bar-wrap {
+            width: 200px; height: 1px;
+            background: rgba(255,255,255,0.1);
+            overflow: hidden;
+            opacity: 0;
+            animation: loadFadeIn 0.5s ease 0.6s forwards;
+        }
+        .load-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            width: 0%;
+            animation: loadProgress 1.5s ease 0.8s forwards;
+        }
+        @keyframes loadFadeIn {
+            to { opacity: 1; }
+        }
+        @keyframes loadProgress {
+            to { width: 100%; }
+        }
+
+        /* ====== NAVBAR ====== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 9999;
+            padding: 0 60px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+        }
+        .navbar.scrolled {
+            height: 70px;
+            background: rgba(13,27,42,0.92);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(201,168,76,0.15);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .logo-mark {
+            width: 38px; height: 38px;
+            border: 1.5px solid var(--gold);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            transition: transform 0.4s ease;
+        }
+        .logo-mark::after {
+            content: '';
+            width: 10px; height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+        }
+        .logo:hover .logo-mark { transform: rotate(90deg); }
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+            font-weight: 500;
+            color: var(--white);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        .logo-text em { color: var(--gold); font-style: normal; }
+        .nav-buttons {
+            display: flex; gap: 6px; align-items: center;
+        }
+        .nav-btn {
+            padding: 10px 26px;
+            border-radius: 2px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.65);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+            position: relative;
+        }
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 6px; left: 50%;
+            width: 0; height: 1px;
+            background: var(--gold);
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+        .nav-btn:hover { color: var(--white); }
+        .nav-btn:hover::after { width: 60%; }
+        .nav-btn.active { color: var(--gold); }
+        .nav-btn.active::after { width: 60%; }
+        .nav-cta {
+            padding: 10px 28px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 2px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-cta::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        .nav-cta:hover { color: var(--navy); }
+        .nav-cta:hover::before { transform: scaleX(1); }
+        .nav-cta span { position: relative; z-index: 1; }
+
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            cursor: pointer; padding: 8px;
+        }
+        .hamburger span {
+            width: 22px; height: 1.5px;
+            background: var(--gold);
+            transition: all 0.3s;
+        }
+
+        /* ====== HERO ====== */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--navy);
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, #0d1b2a 0%, #152236 40%, #1a1a3a 70%, #2a0a12 100%),
+                        url('LINK_FOTO_BACKGROUND_HERO') center/cover no-repeat;
+            background-blend-mode: multiply;
+            animation: heroZoom 25s ease-in-out infinite alternate;
+        }
+        @keyframes heroZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        .hero-grid-overlay {
+            position: absolute; inset: 0;
+            background-image: 
+                linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+        .hero-vignette {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.8) 0%, transparent 70%);
+        }
+        .hero-glow-left {
+            position: absolute;
+            top: 20%; left: -10%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(138,26,46,0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-glow-right {
+            position: absolute;
+            top: -10%; right: -10%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        .hero-particle {
+            position: absolute;
+            width: 1px; height: 1px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: floatParticle 20s infinite;
+            opacity: 0;
+        }
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(100vh); opacity: 0; }
+            5%, 90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh); opacity: 0; }
+        }
+
+        .hero-content {
+            position: relative; z-index: 3;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 30px;
+            color: var(--white);
+        }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 14px;
+            margin-bottom: 36px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 0.3s forwards;
+        }
+        .hero-eyebrow-line {
+            width: 40px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold));
+        }
+        .hero-eyebrow-line.right {
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+        .hero-eyebrow span {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+        .hero-badge-dot {
+            width: 6px; height: 6px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 2.5s infinite;
+            display: inline-block;
+        }
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.5); }
+            50% { box-shadow: 0 0 0 6px rgba(76,175,80,0); }
+        }
+
+        .hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(44px, 7vw, 88px);
+            font-weight: 300;
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 0.5s forwards;
+            color: var(--white);
+        }
+        .hero h1 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+        .hero h1 .hero-line2 {
+            display: block;
+            font-weight: 600;
+            font-size: clamp(40px, 6vw, 76px);
+        }
+        .hero-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(16px, 2vw, 22px);
+            font-weight: 300;
+            font-style: italic;
+            color: rgba(245,240,232,0.5);
+            margin-bottom: 48px;
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 0.7s forwards;
+        }
+        .hero-desc {
+            font-size: 15px;
+            color: rgba(255,255,255,0.6);
+            max-width: 520px;
+            margin: 0 auto 52px;
+            line-height: 1.8;
+            letter-spacing: 0.3px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 0.85s forwards;
+        }
+        .hero-cta {
+            display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 1s forwards;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-gold {
+            padding: 16px 44px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--navy);
+            border: none; border-radius: 2px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 8px 40px rgba(201,168,76,0.3);
+        }
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 50px rgba(201,168,76,0.45);
+        }
+        .btn-ghost {
+            padding: 15px 44px;
+            background: transparent;
+            color: rgba(255,255,255,0.75);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.5);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .scroll-line {
+            position: absolute; bottom: 80px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            z-index: 3;
+            animation: bounce 2.5s infinite;
+        }
+        .scroll-line span {
+            font-size: 9px; letter-spacing: 4px;
+            text-transform: uppercase; color: rgba(255,255,255,0.35);
+        }
+        .scroll-line-bar {
+            width: 1px; height: 50px;
+            background: linear-gradient(180deg, var(--gold), transparent);
+        }
+        @keyframes bounce {
+            0%,100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(8px); }
+        }
+
+        /* ====== TICKER ====== */
+        .ticker-wrapper {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            z-index: 10;
+            background: rgba(201,168,76,0.9);
+            backdrop-filter: blur(10px);
+            padding: 12px 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(201,168,76,0.3);
+        }
+        .ticker-track {
+            display: flex; width: max-content;
+            animation: ticker-scroll 35s linear infinite;
+        }
+        .ticker-track:hover { animation-play-state: paused; }
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-item {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 0 30px;
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 2.5px; text-transform: uppercase;
+            color: var(--navy); white-space: nowrap;
+        }
+        .ticker-item.hl { color: var(--navy); font-weight: 900; }
+        .ticker-dot { width: 4px; height: 4px; background: rgba(13,27,42,0.4); border-radius: 50%; flex-shrink: 0; }
+
+        /* ====== SECTIONS ====== */
+        .section { padding: 130px 0; position: relative; }
+        .container { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+
+        .section-eyebrow {
+            display: flex; align-items: center; gap: 16px;
+            margin-bottom: 24px;
+        }
+        .eyebrow-line { width: 30px; height: 1px; background: var(--gold); }
+        .eyebrow-text {
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 4px; text-transform: uppercase;
+            color: var(--gold);
+        }
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(32px, 5vw, 58px);
+            font-weight: 400;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        .section-title em { font-style: italic; color: var(--gold); }
+        .section-desc {
+            font-size: 15px; color: var(--text-mid);
+            max-width: 540px; line-height: 1.8;
+        }
+
+        .reveal {
+            opacity: 0; transform: translateY(50px);
+            transition: all 0.9s cubic-bezier(0.16,1,0.3,1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.12s; }
+        .reveal-delay-2 { transition-delay: 0.24s; }
+        .reveal-delay-3 { transition-delay: 0.36s; }
+        .reveal-delay-4 { transition-delay: 0.48s; }
+        .reveal-delay-5 { transition-delay: 0.6s; }
+
+        /* ====== PRODUCTS ====== */
+        .products { background: var(--white); }
+        .products-header { text-align: center; margin-bottom: 80px; }
+        .products-header .section-eyebrow { justify-content: center; }
+        .products-header .section-desc { margin: 0 auto; }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        .product-card {
+            background: var(--white);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+            border: 1px solid #ede8df;
+        }
+        .product-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            border: 1px solid var(--gold);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .product-card:hover::after { opacity: 1; }
+        .product-card:hover { transform: translateY(-8px); z-index: 2; box-shadow: 0 30px 80px rgba(0,0,0,0.12); }
+
+        .product-img {
+            width: 100%; height: 280px;
+            position: relative; overflow: hidden;
+        }
+        .product-img.aether-first { background: linear-gradient(160deg, #0d1b2a, #1e3250, #0f3460); }
+        .product-img.aether-sport { background: linear-gradient(160deg, #0a2a14, #1a5230, #1e6b40); }
+        .product-img.aether-ultra { background: linear-gradient(160deg, #1a0508, #5c0f1e, #8b1a2e); }
+
+        .product-img img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+        }
+        .product-card:hover .product-img img { transform: scale(1.06); }
+
+        .product-img-placeholder {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 12px;
+        }
+        .product-img-placeholder .ph-icon { font-size: 56px; opacity: 0.7; }
+        .product-img-placeholder .ph-name {
+            font-size: 10px; letter-spacing: 4px;
+            text-transform: uppercase; color: rgba(255,255,255,0.3);
+        }
+
+        .product-badge {
+            position: absolute; top: 20px; left: 20px;
+            padding: 5px 14px;
+            background: var(--gold);
+            color: var(--navy);
+            font-size: 9px; font-weight: 800;
+            letter-spacing: 2.5px; text-transform: uppercase;
+            border-radius: 1px; z-index: 4;
+        }
+        .product-badge.green { background: #1e6b40; color: #fff; }
+        .product-badge.dark { background: var(--crimson); color: #fff; }
+
+        .product-info { padding: 32px 30px 28px; }
+        .product-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 12px; color: var(--gold);
+            letter-spacing: 3px; margin-bottom: 10px;
+        }
+        .product-info h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px; font-weight: 500;
+            color: var(--navy); margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+        .product-info p {
+            font-size: 13.5px; color: var(--text-mid);
+            line-height: 1.75; margin-bottom: 24px;
+        }
+        .product-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid #ede8df;
+        }
+        .price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px; font-weight: 600;
+            color: var(--navy);
+        }
+        .price sub {
+            font-size: 14px; font-weight: 400;
+            color: var(--text-mid); font-family: 'DM Sans';
+        }
+        .btn-buy {
+            padding: 10px 24px;
+            background: var(--navy);
+            color: var(--gold);
+            border: 1px solid var(--navy);
+            border-radius: 1px;
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 2.5px; text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-buy:hover {
+            background: var(--gold);
+            color: var(--navy);
+            border-color: var(--gold);
+        }
+
+        /* ====== FEATURES ====== */
+        .features {
+            background: var(--navy);
+            position: relative; overflow: hidden;
+        }
+        .features-bg-pattern {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+        .features-glow {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px; height: 400px;
+            background: radial-gradient(ellipse, rgba(201,168,76,0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .features-header { margin-bottom: 80px; }
+        .features-header .section-title { color: var(--white); }
+        .features-header .section-desc { color: rgba(245,240,232,0.5); }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: rgba(201,168,76,0.1);
+            position: relative; z-index: 1;
+        }
+        .feature-card {
+            background: var(--navy);
+            padding: 48px 36px;
+            transition: all 0.4s ease;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            transform: scaleX(0); transition: transform 0.4s ease;
+        }
+        .feature-card:hover { background: var(--navy-mid); }
+        .feature-card:hover::before { transform: scaleX(1); }
+
+        .feature-icon-wrap {
+            width: 52px; height: 52px;
+            border: 1px solid rgba(201,168,76,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; margin-bottom: 28px;
+            border-radius: 2px;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .feature-card:hover .feature-icon-wrap {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+        .feature-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px; font-weight: 500;
+            color: var(--white); margin-bottom: 12px;
+        }
+        .feature-card p {
+            font-size: 13px; color: rgba(245,240,232,0.45);
+            line-height: 1.75;
+        }
+        .feature-card .feature-num {
+            position: absolute; top: 24px; right: 24px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 48px; font-weight: 300;
+            color: rgba(201,168,76,0.07);
+            line-height: 1;
+        }
+
+        /* ====== ABOUT ====== */
+        .about { background: var(--cream); position: relative; overflow: hidden; }
+        .about-bg-text {
+            position: absolute; bottom: -40px; right: -40px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 200px; font-weight: 700;
+            color: rgba(13,27,42,0.04);
+            line-height: 1; pointer-events: none; user-select: none;
+        }
+        .about-content {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 80px; align-items: center;
+        }
+        .about-img-wrap { position: relative; }
+        .about-img {
+            width: 100%; height: 520px;
+            border-radius: 2px; overflow: hidden;
+            background: linear-gradient(135deg, #c8c0b0, #d8d0c0);
+            position: relative;
+        }
+        .about-img img { width: 100%; height: 100%; object-fit: cover; }
+        .about-img-frame {
+            position: absolute; top: -16px; left: -16px; right: 16px; bottom: 16px;
+            border: 1px solid var(--gold);
+            border-radius: 2px; z-index: 0; pointer-events: none;
+        }
+        .about-img-accent {
+            position: absolute; bottom: -30px; right: -30px;
+            width: 140px; height: 140px;
+            background: var(--gold);
+            border-radius: 2px; z-index: -1;
+            opacity: 0.15;
+        }
+        .about-text .section-eyebrow { margin-bottom: 20px; }
+        .about-text .section-title { margin-bottom: 24px; }
+        .about-text p {
+            font-size: 15px; color: var(--text-mid);
+            line-height: 1.85; margin-bottom: 18px;
+        }
+        .stats {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 0; margin-top: 48px;
+            border-top: 1px solid rgba(201,168,76,0.25);
+            padding-top: 40px;
+        }
+        .stat {
+            padding: 0 20px; text-align: center;
+            position: relative;
+        }
+        .stat:not(:last-child)::after {
+            content: ''; position: absolute;
+            right: 0; top: 10%; bottom: 10%;
+            width: 1px; background: rgba(201,168,76,0.2);
+        }
+        .stat-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 44px; font-weight: 300;
+            color: var(--navy); line-height: 1.1;
+            display: block; margin-bottom: 8px;
+        }
+        .stat-num em { font-style: normal; color: var(--gold); }
+        .stat-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-light); }
+
+        /* ====== TESTIMONIALS ====== */
+        .testimonials { background: var(--white); }
+        .testimonial-wrap { max-width: 820px; margin: 0 auto; }
+        .testimonial-card {
+            background: var(--navy);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 2px;
+            padding: 56px 64px;
+            text-align: center;
+            position: relative;
+        }
+        .testimonial-card::before {
+            content: '\201C';
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 160px; font-weight: 300;
+            color: rgba(201,168,76,0.1);
+            position: absolute; top: -30px; left: 30px;
+            line-height: 1; pointer-events: none;
+        }
+        .testimonial-avatar {
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: var(--gold-dim);
+            border: 2px solid rgba(201,168,76,0.3);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 28px;
+            font-size: 30px;
+        }
+        .testimonial-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px; font-weight: 300;
+            font-style: italic;
+            color: rgba(245,240,232,0.85);
+            line-height: 1.7; margin-bottom: 32px;
+            position: relative; z-index: 1;
+        }
+        .testimonial-divider {
+            width: 40px; height: 1px;
+            background: var(--gold);
+            margin: 0 auto 20px;
+        }
+        .testimonial-author {
+            font-size: 13px; font-weight: 600;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: var(--gold);
+        }
+        .testimonial-role { font-size: 12px; color: rgba(245,240,232,0.3); margin-top: 4px; }
+
+        /* ====== CTA ====== */
+        .cta-section {
+            background: var(--navy);
+            position: relative; overflow: hidden;
+            padding: 120px 0;
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(138,26,46,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(201,168,76,0.07) 0%, transparent 50%);
+        }
+        .cta-section .container { position: relative; z-index: 1; text-align: center; }
+        .cta-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 5vw, 60px); font-weight: 300;
+            color: var(--white); margin-bottom: 20px;
+        }
+        .cta-section h2 em { font-style: italic; color: var(--gold); }
+        .cta-section p { font-size: 15px; color: rgba(245,240,232,0.5); margin-bottom: 48px; }
+        .cta-gold-line {
+            width: 60px; height: 1px;
+            background: var(--gold); margin: 0 auto 32px;
+        }
+
+        /* ====== FOOTER ====== */
+        footer {
+            background: #080e15;
+            color: rgba(245,240,232,0.4);
+            padding: 80px 0 32px;
+        }
+        .footer-top {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px; margin-bottom: 60px;
+            padding-bottom: 60px;
+            border-bottom: 1px solid rgba(201,168,76,0.1);
+        }
+        .footer-brand .logo-text { color: var(--white); display: block; margin-bottom: 20px; }
+        .footer-brand p { font-size: 13px; line-height: 1.85; color: rgba(245,240,232,0.35); margin-bottom: 28px; }
+        .footer-social { display: flex; gap: 10px; }
+        .footer-social a {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(201,168,76,0.2);
+            border-radius: 2px;
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(201,168,76,0.5); font-size: 13px;
+            transition: all 0.3s;
+        }
+        .footer-social a:hover {
+            border-color: var(--gold); color: var(--gold);
+            background: var(--gold-dim); transform: translateY(-3px);
+        }
+        .footer-links h4 {
+            font-size: 10px; font-weight: 700; letter-spacing: 3px;
+            text-transform: uppercase; color: var(--gold);
+            margin-bottom: 28px;
+        }
+        .footer-links ul li { margin-bottom: 14px; }
+        .footer-links ul li a {
+            font-size: 13px; color: rgba(245,240,232,0.35);
+            transition: all 0.3s; display: inline-block;
+        }
+        .footer-links ul li a:hover { color: var(--white); transform: translateX(6px); }
+        .footer-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 11px; letter-spacing: 1px;
+        }
+        .footer-gold-mark { color: var(--gold); }
+
+        /* ====== PAGES ====== */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .page-hero {
+            background: var(--navy);
+            padding: 160px 0 90px;
+            text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .page-hero::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .page-hero .container { position: relative; z-index: 1; }
+        .page-hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 5vw, 64px); font-weight: 300;
+            color: var(--white); margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+        .page-hero h1 em { font-style: italic; color: var(--gold); }
+        .page-hero p { font-size: 14px; color: rgba(245,240,232,0.45); letter-spacing: 1px; }
+        .page-hero-line { width: 40px; height: 1px; background: var(--gold); margin: 0 auto 24px; }
+
+        .page-body { padding: 80px 0; background: #f9f7f4; }
+
+        .page-card {
+            background: var(--white);
+            border: 1px solid #ede8df;
+            border-radius: 2px;
+            padding: 44px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+        .page-card:hover { border-color: rgba(201,168,76,0.3); box-shadow: 0 12px 50px rgba(0,0,0,0.06); }
+        .page-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px; font-weight: 500;
+            color: var(--navy); margin-bottom: 20px;
+        }
+
+        /* ====== PURCHASE PAGE ====== */
+        .purchase-layout {
+            display: grid; grid-template-columns: 1fr 400px;
+            gap: 32px; align-items: start;
+        }
+        .purchase-product-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+        .purchase-product-item {
+            display: flex; align-items: center; gap: 20px;
+            padding: 18px; border: 1px solid #ede8df;
+            border-radius: 2px; cursor: pointer;
+            transition: all 0.3s ease; background: var(--white);
+        }
+        .purchase-product-item:hover { border-color: rgba(201,168,76,0.4); }
+        .purchase-product-item.selected {
+            border-color: var(--gold);
+            background: rgba(201,168,76,0.03);
+            box-shadow: 0 4px 24px rgba(201,168,76,0.1);
+        }
+        .purchase-product-item .item-img {
+            width: 76px; height: 76px; border-radius: 2px;
+            background: linear-gradient(135deg, var(--navy), var(--navy-light));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; flex-shrink: 0; overflow: hidden;
+        }
+        .purchase-product-item .item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .purchase-product-item .item-details { flex: 1; }
+        .purchase-product-item .item-details h4 {
+            font-size: 15px; font-weight: 600;
+            color: var(--navy); margin-bottom: 4px;
+        }
+        .purchase-product-item .item-details p { font-size: 12px; color: var(--text-light); }
+        .purchase-product-item .item-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px; font-weight: 500; color: var(--navy);
+        }
+        .purchase-product-item .item-radio {
+            width: 20px; height: 20px; border-radius: 50%;
+            border: 1.5px solid #ccc;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.3s;
+        }
+        .purchase-product-item.selected .item-radio {
+            border-color: var(--gold); background: var(--gold);
+        }
+        .purchase-product-item.selected .item-radio::after {
+            content: ''; width: 8px; height: 8px;
+            background: var(--navy); border-radius: 50%;
+        }
+
+        .qty-section h3 {
+            font-size: 14px; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: var(--text-mid); margin-bottom: 14px;
+        }
+        .qty-control {
+            display: flex; align-items: center; gap: 0;
+            width: fit-content; border: 1px solid #ddd; border-radius: 2px;
+        }
+        .qty-btn {
+            width: 44px; height: 44px; border: none;
+            background: #f5f0e8; cursor: pointer; font-size: 18px;
+            color: var(--navy); transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .qty-btn:hover { background: var(--gold); color: var(--navy); }
+        .qty-display {
+            width: 56px; text-align: center; font-size: 17px;
+            font-weight: 600; color: var(--navy); border: none; outline: none;
+            background: var(--white); font-family: 'Cormorant Garamond', serif;
+        }
+
+        .order-summary {
+            background: var(--navy);
+            border-radius: 2px; padding: 36px;
+            position: sticky; top: 100px;
+            border: 1px solid rgba(201,168,76,0.15);
+        }
+        .order-summary h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px; font-weight: 400;
+            color: var(--white); margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(201,168,76,0.15);
+        }
+        .order-line {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 9px 0; font-size: 13px; color: rgba(245,240,232,0.5);
+        }
+        .order-line.total {
+            border-top: 1px solid rgba(201,168,76,0.15);
+            margin-top: 14px; padding-top: 18px;
+            font-size: 16px; font-weight: 600; color: var(--white);
+        }
+        .order-total-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px; font-weight: 400; color: var(--gold);
+        }
+
+        .payment-section { margin-top: 28px; }
+        .payment-section h4 {
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: var(--gold); margin-bottom: 16px;
+        }
+        .payment-methods { display: flex; flex-direction: column; gap: 8px; }
+        .payment-method {
+            display: flex; align-items: center; gap: 14px;
+            padding: 12px 14px; border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 2px; cursor: pointer; transition: all 0.3s ease;
+            background: rgba(255,255,255,0.02);
+        }
+        .payment-method:hover { border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.04); }
+        .payment-method.selected { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+        .pm-icon {
+            width: 38px; height: 38px; border-radius: 2px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .pm-icon.whatsapp { background: rgba(37,211,102,0.1); }
+        .pm-icon.tokopedia { background: rgba(66,181,73,0.1); }
+        .pm-icon.shopee { background: rgba(238,77,45,0.1); }
+        .pm-icon.instagram { background: rgba(225,48,108,0.1); }
+        .pm-icon.transfer { background: rgba(59,130,246,0.1); }
+        .pm-icon.cod { background: rgba(234,179,8,0.1); }
+        .pm-info strong { display: block; font-size: 13px; font-weight: 600; color: rgba(245,240,232,0.85); }
+        .pm-info span { font-size: 11px; color: rgba(245,240,232,0.35); }
+        .pm-radio {
+            width: 16px; height: 16px; border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            flex-shrink: 0; display: flex; align-items: center;
+            justify-content: center; transition: all 0.3s; margin-left: auto;
+        }
+        .payment-method.selected .pm-radio { border-color: var(--gold); background: var(--gold); }
+        .payment-method.selected .pm-radio::after {
+            content: ''; width: 6px; height: 6px;
+            background: var(--navy); border-radius: 50%;
+        }
+
+        .checkout-btn {
+            width: 100%; padding: 18px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--navy); border: none; border-radius: 2px;
+            font-size: 11px; font-weight: 800;
+            letter-spacing: 3px; text-transform: uppercase;
+            cursor: pointer; margin-top: 24px;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 30px rgba(201,168,76,0.25);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(201,168,76,0.4); }
+
+        .guarantee-badges {
+            display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap;
+        }
+        .badge {
+            display: flex; align-items: center; gap: 5px;
+            padding: 5px 10px; background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(201,168,76,0.1);
+            border-radius: 1px; font-size: 10px; font-weight: 600;
+            color: rgba(245,240,232,0.4); letter-spacing: 0.5px;
+        }
+
+        /* ====== FORM INPUTS ====== */
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label {
+            font-size: 10px; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: var(--text-mid);
+        }
+        .form-input {
+            width: 100%; padding: 14px 18px;
+            border: 1px solid #ddd; border-radius: 2px;
+            font-size: 14px; outline: none;
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color 0.3s;
+            color: var(--navy); background: var(--white);
+        }
+        .form-input:focus { border-color: var(--gold); }
+        textarea.form-input { resize: none; }
+
+        /* ====== MODAL ====== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(8,14,21,0.85);
+            z-index: 99999; align-items: center; justify-content: center;
+            backdrop-filter: blur(12px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: var(--navy);
+            border: 1px solid rgba(201,168,76,0.2);
+            border-radius: 2px; padding: 52px 44px;
+            max-width: 500px; width: 90%;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+            animation: modalPop 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.85) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-icon { font-size: 52px; margin-bottom: 20px; }
+        .modal-box h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px; font-weight: 400;
+            color: var(--white); margin-bottom: 12px;
+        }
+        .modal-box p { font-size: 14px; color: rgba(245,240,232,0.5); line-height: 1.7; margin-bottom: 8px; }
+        .modal-order-info {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(201,168,76,0.1);
+            border-radius: 2px; padding: 20px;
+            margin: 20px 0; text-align: left;
+        }
+        .modal-order-info p {
+            margin: 0; padding: 7px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px; color: rgba(245,240,232,0.55);
+        }
+        .modal-order-info p:last-child { border-bottom: none; }
+        .modal-order-info strong { color: var(--gold); }
+        .modal-redirect-info {
+            background: rgba(201,168,76,0.05);
+            border: 1px solid rgba(201,168,76,0.1);
+            border-radius: 2px; padding: 14px 18px;
+            margin: 14px 0; font-size: 13px;
+            color: rgba(245,240,232,0.5); line-height: 1.6;
+        }
+        .modal-close-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--navy); border: none; border-radius: 2px;
+            font-size: 11px; font-weight: 800;
+            letter-spacing: 3px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.3s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .modal-close-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(201,168,76,0.35); }
+
+        /* ====== HOVER TILT JS ====== */
+        .tilt-card { transform-style: preserve-3d; perspective: 1200px; }
+        .tilt-card .tilt-inner { transition: transform 0.05s ease; }
+
+        /* ====== MARQUEE HOVER-PAUSE ====== */
+        .ticker-track:hover { animation-play-state: paused; }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 900px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr 1fr; }
+            .about-content { grid-template-columns: 1fr; gap: 40px; }
+            .purchase-layout { grid-template-columns: 1fr; }
+            .footer-top { grid-template-columns: 1fr; gap: 40px; }
+            .order-summary { position: static; }
+            .testimonial-card { padding: 36px 28px; }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 0 24px; }
+            .nav-buttons {
+                display: none; position: absolute;
+                top: 70px; left: 0; right: 0;
+                background: rgba(13,27,42,0.97);
+                backdrop-filter: blur(20px);
+                flex-direction: column; padding: 20px 24px;
+                gap: 6px; border-bottom: 1px solid rgba(201,168,76,0.1);
+            }
+            .nav-buttons.active { display: flex; }
+            .nav-btn { color: rgba(245,240,232,0.6) !important; width: 100%; text-align: center; }
+            .nav-btn.active { color: var(--gold) !important; }
+            .nav-cta { width: 100%; text-align: center; }
+            .hamburger { display: flex; }
+            .features-grid { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: 1fr; }
+            .stat:not(:last-child)::after { display: none; }
+            .page-card { padding: 28px 24px; }
+            .cursor-dot, .cursor-ring { display: none; }
+            body { cursor: auto; }
+            .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+        }
+
+        /* ====== SPEC TABLE ====== */
+        .spec-table { width: 100%; border-collapse: collapse; min-width: 580px; }
+        .spec-table tr:hover { background: rgba(201,168,76,0.03); }
+        .spec-table td { padding: 16px 18px; border-bottom: 1px solid #ede8df; font-size: 13.5px; }
+        .spec-table tr:last-child td { border-bottom: none; }
+        .spec-header td { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; border-bottom: 2px solid #ede8df; }
+        .spec-cell-first { color: #0f3460; font-weight: 700; }
+        .spec-cell-sport { color: #1a6b3a; font-weight: 700; }
+        .spec-cell-ultra { color: var(--crimson-bright); font-weight: 700; }
+        .spec-label { color: var(--text-mid); font-weight: 500; }
+    </style>
+    <base target="_blank">
+</head>
+<body>
+
+<!-- ====== CUSTOM CURSOR ====== -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ====== LOADING SCREEN ====== -->
+<div id="loadScreen">
+    <div class="load-logo">Aether<em>ian</em></div>
+    <div class="load-bar-wrap"><div class="load-bar"></div></div>
+</div>
+
+<!-- ====== NAVBAR ====== -->
+<nav class="navbar" id="navbar">
+    <div class="logo" onclick="showPage('home')">
+        <div class="logo-mark"></div>
+        <span class="logo-text">Aether<em>ian</em></span>
+    </div>
+    <div class="nav-buttons" id="navButtons">
+        <button class="nav-btn active" onclick="showPage('home')" data-page="home">Beranda</button>
+        <button class="nav-btn" onclick="showPage('products')" data-page="products">Produk</button>
+        <button class="nav-btn" onclick="showPage('about-page')" data-page="about-page">Tentang</button>
+        <button class="nav-cta" onclick="showPage('purchase')"><span>Beli Sekarang</span></button>
+    </div>
+    <div class="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </div>
+</nav>
+
+<!-- ====== HOME PAGE ====== -->
+<div id="page-home" class="page active">
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid-overlay"></div>
+        <div class="hero-vignette"></div>
+        <div class="hero-glow-left"></div>
+        <div class="hero-glow-right"></div>
+        <div class="hero-particles" id="particles"></div>
+
+        <div class="hero-content">
+            <div class="hero-eyebrow">
+                <div class="hero-eyebrow-line"></div>
+                <span class="hero-badge-dot"></span>
+                <span>Teknologi Wearable Masa Depan</span>
+                <div class="hero-eyebrow-line right"></div>
+            </div>
+            <h1>
+                Hadirkan <em>Aether</em>
+                <span class="hero-line2">untuk Kehidupan Terbaik</span>
+            </h1>
+            <p class="hero-subtitle">Series Premium TWS Earbuds — 2026</p>
+            <p class="hero-desc">Aetherian menghadirkan lini TWS earbuds Aether — dirancang untuk musik, olahraga, dan gaya hidup premium yang menyeluruh.</p>
+            <div class="hero-cta">
+                <button class="btn-gold" onclick="showPage('products')">Jelajahi Produk</button>
+                <button class="btn-ghost" onclick="showPage('about-page')">Pelajari Lebih Lanjut</button>
+            </div>
+        </div>
+
+        <div class="scroll-line">
+            <div class="scroll-line-bar"></div>
+            <span>Scroll</span>
+        </div>
+
+        <!-- TICKER -->
+        <div class="ticker-wrapper">
+            <div class="ticker-track" id="tickerTrack">
+                <span class="ticker-item hl">🛒 Beli Sekarang</span><span class="ticker-dot"></span>
+                <span class="ticker-item">First Aether — Rp 8.000.000</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">🎵 Sempurna untuk Musik</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Aether Sport — Rp 10.000.000</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">💪 Sensor Kesehatan Lengkap</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Aether Ultra — Rp 12.000.000</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">⚡ Teknologi Terdepan</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Gratis Ongkir ke Seluruh Indonesia</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">🔒 Garansi 2 Tahun Resmi</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Bayar Nanti — Cicilan 0%</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">🌟 Aether Series — TWS Terbaik 2025</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Tersedia di Tokopedia & Shopee</span><span class="ticker-dot"></span>
+                <!-- duplicate for seamless loop -->
+                <span class="ticker-item hl">🛒 Beli Sekarang</span><span class="ticker-dot"></span>
+                <span class="ticker-item">First Aether — Rp 8.000.000</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">🎵 Sempurna untuk Musik</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Aether Sport — Rp 10.000.000</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">💪 Sensor Kesehatan Lengkap</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Aether Ultra — Rp 12.000.000</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">⚡ Teknologi Terdepan</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Gratis Ongkir ke Seluruh Indonesia</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">🔒 Garansi 2 Tahun Resmi</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Bayar Nanti — Cicilan 0%</span><span class="ticker-dot"></span>
+                <span class="ticker-item hl">🌟 Aether Series — TWS Terbaik 2025</span><span class="ticker-dot"></span>
+                <span class="ticker-item">Tersedia di Tokopedia & Shopee</span><span class="ticker-dot"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section class="section products">
+        <div class="container">
+            <div class="products-header reveal">
+                <div class="section-eyebrow"><div class="eyebrow-line"></div><span class="eyebrow-text">Produk Unggulan</span><div class="eyebrow-line"></div></div>
+                <h2 class="section-title">Aether <em>Series</em></h2>
+                <p class="section-desc">Tiga varian TWS earbuds premium yang dirancang untuk setiap aspek kehidupan Anda.</p>
+            </div>
+
+            <div class="products-grid">
+                <div class="product-card tilt-card reveal reveal-delay-1">
+                    <div class="product-img aether-first">
+                        <img src="First Aether.jpg" alt="First Aether">
+                        <div class="product-badge">Baru</div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-number">01 / 03</div>
+                        <h3>First Aether</h3>
+                        <p>TWS earbuds pertama dari lini Aether — diciptakan khusus untuk para pecinta musik. Nikmati kualitas audio premium langsung di telinga Anda dengan koneksi Bluetooth 5.3 lossless, equalizer adaptif, dan integrasi penuh dengan Spotify, Apple Music, serta YouTube Music.</p>
+                        <div class="product-footer">
+                            <div class="price"><sub>Rp&nbsp;</sub>8.000.000</div>
+                            <button class="btn-buy" onclick="showPage('purchase');selectProduct('first')">Beli →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card tilt-card reveal reveal-delay-2">
+                    <div class="product-img aether-sport">
+                        <img src="Aether Sport.jpg" alt="Aether Sport">
+                        <div class="product-badge green">Best Seller</div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-number">02 / 03</div>
+                        <h3>Aether Sport</h3>
+                        <p>Dirancang untuk para atlet dan pecinta olahraga aktif. Dilengkapi sensor biometrik canggih: monitor detak jantung real-time, SpO2, pelacak kalori, deteksi mode olahraga otomatis, tahan keringat & air IPX5, baterai 36 jam, serta ANC aktif agar tetap fokus saat latihan intens.</p>
+                        <div class="product-footer">
+                            <div class="price"><sub>Rp&nbsp;</sub>10.000.000</div>
+                            <button class="btn-buy" onclick="showPage('purchase');selectProduct('sport')">Beli →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card tilt-card reveal reveal-delay-3">
+                    <div class="product-img aether-ultra">
+                        <img src="Aether Ultra.jpg" alt="Aether Ultra">
+                        <div class="product-badge dark">Ultra Premium</div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-number">03 / 03</div>
+                        <h3>Aether Ultra</h3>
+                        <p>Puncak inovasi Aether Series — hadir dengan semua fitur audio First Aether dan seluruh sensor Aether Sport, ditambah driver planar magnetik 14mm, chip AI FuyEngine onboard, baterai 48 jam, ANC adaptif generasi terbaru, konektivitas multipoint 3 perangkat, casing titanium, dan asisten suara cerdas FuyAI.</p>
+                        <div class="product-footer">
+                            <div class="price"><sub>Rp&nbsp;</sub>12.000.000</div>
+                            <button class="btn-buy" onclick="showPage('purchase');selectProduct('ultra')">Beli →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section features">
+        <div class="features-bg-pattern"></div>
+        <div class="features-glow"></div>
+        <div class="container">
+            <div class="features-header reveal">
+                <div class="section-eyebrow">
+                    <div class="eyebrow-line"></div>
+                    <span class="eyebrow-text">Keunggulan</span>
+                </div>
+                <h2 class="section-title" style="color:var(--white)">Mengapa Memilih <em>Aetherian?</em></h2>
+                <p class="section-desc" style="color:rgba(245,240,232,0.45)">Teknologi terdepan dengan komitmen pada inovasi berkelanjutan.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal reveal-delay-1">
+                    <div class="feature-num">01</div>
+                    <div class="feature-icon-wrap">🎵</div>
+                    <h3>Audio Premium</h3>
+                    <p>Bluetooth 5.3 lossless dengan equalizer adaptif untuk pengalaman musik terbaik langsung di telinga Anda.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2">
+                    <div class="feature-num">02</div>
+                    <div class="feature-icon-wrap">❤️</div>
+                    <h3>Sensor Kesehatan Lengkap</h3>
+                    <p>Monitor detak jantung, SpO2, stres, tidur, dan lebih dari 20 mode olahraga otomatis dalam satu perangkat.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3">
+                    <div class="feature-num">03</div>
+                    <div class="feature-icon-wrap">🤖</div>
+                    <h3>AI Onboard (Ultra)</h3>
+                    <p>Asisten FuyAI yang belajar dari kebiasaan Anda untuk rekomendasi gaya hidup yang lebih personal.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-4">
+                    <div class="feature-num">04</div>
+                    <div class="feature-icon-wrap">🔒</div>
+                    <h3>Garansi 2 Tahun</h3>
+                    <p>Setiap unit Aether Series dilindungi garansi resmi 2 tahun dengan layanan purna jual terpercaya.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about">
+        <div class="about-bg-text">Aether</div>
+        <div class="container">
+            <div class="about-content">
+                <div class="about-img-wrap reveal">
+                    <div class="about-img-frame"></div>
+                    <div class="about-img">
+                        <img src="IMG-20260504-WA0081 (1).jpg" alt="FuyTech">
+                    </div>
+                    <div class="about-img-accent"></div>
+                </div>
+                <div class="about-text reveal reveal-delay-2">
+                    <div class="section-eyebrow"><div class="eyebrow-line"></div><span class="eyebrow-text">Tentang Kami</span></div>
+                    <h2 class="section-title">Inovasi Audio untuk<br><em>Masa Depan Digital</em></h2>
+                    <p>Aetherian didirikan dengan visi untuk merevolusi industri audio technology di Indonesia. Kami mengembangkan TWS earbuds yang tidak hanya canggih, tetapi juga intuitif dan terjangkau.</p>
+                    <p>Dengan tim riset terbaik dan desain yang berpusat pada pengguna, kami berkomitmen menghadirkan teknologi yang benar-benar mengubah cara Anda menjalani hari.</p>
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-num">50<em>+</em></span>
+                            <span class="stat-label">Paten Teknologi</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num">10<em>jt+</em></span>
+                            <span class="stat-label">Pengguna Aktif</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num">99.9<em>%</em></span>
+                            <span class="stat-label">Tingkat Keandalan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section testimonials">
+        <div class="container">
+            <div class="products-header" style="text-align:center;margin-bottom:60px;">
+                <div class="section-eyebrow" style="justify-content:center;"><div class="eyebrow-line"></div><span class="eyebrow-text">Testimoni</span><div class="eyebrow-line"></div></div>
+                <h2 class="section-title reveal">Apa Kata <em>Mereka?</em></h2>
+            </div>
+            <div class="testimonial-wrap reveal reveal-delay-1">
+                <div class="testimonial-card">
+                    <div class="testimonial-avatar">🎧</div>
+                    <p class="testimonial-text">"First Aether benar-benar mengubah cara saya menikmati musik. Koneksi lossless-nya jauh melampaui ekspektasi, dan desainnya sangat elegan dan nyaman dipakai seharian."</p>
+                    <div class="testimonial-divider"></div>
+                    <div class="testimonial-author">Andi Wijaya</div>
+                    <div class="testimonial-role">Music Producer, Jakarta</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-gold-line reveal"></div>
+            <h2 class="reveal">Siap Merasakan <em>Aether Series?</em></h2>
+            <p class="reveal reveal-delay-1">Jadilah bagian dari revolusi audio bersama FuyTech.</p>
+            <button class="btn-gold reveal reveal-delay-2" onclick="showPage('products')">Mulai Sekarang</button>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <span class="logo-text">Aether<em>ian</em></span>
+                    <p>Perusahaan audio technology terdepan yang menghadirkan TWS earbuds Aether Series untuk kehidupan yang lebih cerdas.</p>
+                    <div class="footer-social">
+                        <a href="#">f</a><a href="#">t</a><a href="#">in</a><a href="#">ig</a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Perusahaan</h4>
+                    <ul>
+                        <li><a href="#" onclick="showPage('about-page')">Tentang Kami</a></li>
+                        <li><a href="#">Karier</a></li>
+                        <li><a href="#">Berita</a></li>
+                        <li><a href="#">Kontak</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Produk</h4>
+                    <ul>
+                        <li><a href="#" onclick="showPage('products')">First Aether</a></li>
+                        <li><a href="#" onclick="showPage('products')">Aether Sport</a></li>
+                        <li><a href="#" onclick="showPage('products')">Aether Ultra</a></li>
+                        <li><a href="#">Aksesoris</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Dukungan</h4>
+                    <ul>
+                        <li><a href="#">Pusat Bantuan</a></li>
+                        <li><a href="#">Dokumentasi</a></li>
+                        <li><a href="#">Garansi</a></li>
+                        <li><a href="#">Status Sistem</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 <span class="footer-gold-mark">FuyTech</span>. Hak Cipta Dilindungi.</p>
+                <p>Made with <span class="footer-gold-mark">♥</span> di Indonesia</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- ====== PRODUCTS PAGE ====== -->
+<div id="page-products" class="page">
+    <div class="page-hero">
+        <div class="container">
+            <div class="page-hero-line reveal"></div>
+            <h1 class="reveal">Produk <em>Kami</em></h1>
+            <p class="reveal reveal-delay-1">Aether Series — tiga varian TWS earbuds premium untuk setiap gaya hidup.</p>
+        </div>
+    </div>
+    <div class="page-body">
+        <div class="container">
+            <div class="products-grid" style="margin-bottom:32px;">
+                <div class="product-card reveal">
+                    <div class="product-img aether-first" style="height:300px;">
+                        <img src="First Aether.jpg" alt="First Aether">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-number">01 / 03</div>
+                        <h3>First Aether</h3>
+                        <p>TWS earbuds pertama dari lini Aether, dirancang khusus untuk para pecinta musik sejati. Dengan Bluetooth 5.3 lossless, equalizer adaptif 10-band, driver dinamis 12mm bermagnet neodymium, serta integrasi native Spotify, Apple Music, dan YouTube Music. Baterai 30 jam (earbuds + case), tahan air IPX5, dan desain ergonomis berbodi aluminium anodized.</p>
+                        <div class="product-footer">
+                            <div class="price"><sub>Rp&nbsp;</sub>8.000.000</div>
+                            <button class="btn-buy" onclick="showPage('purchase');selectProduct('first')">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card reveal reveal-delay-1">
+                    <div class="product-img aether-sport" style="height:300px;">
+                        <img src="Aether Sport.jpg" alt="Aether Sport">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-number">02 / 03</div>
+                        <h3>Aether Sport</h3>
+                        <p>Dirancang untuk atlet dan pecinta olahraga aktif. Sensor biometrik meliputi: monitor detak jantung optik real-time, SpO2, pelacak kalori, analisis kualitas tidur, deteksi jenis latihan otomatis (20+ mode), tahan keringat & air IPX55, serta ANC aktif agar tetap fokus. Baterai 36 jam (earbuds + case), casing polimer serat karbon ringan.</p>
+                        <div class="product-footer">
+                            <div class="price"><sub>Rp&nbsp;</sub>10.000.000</div>
+                            <button class="btn-buy" onclick="showPage('purchase');selectProduct('sport')">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card reveal reveal-delay-2">
+                    <div class="product-img aether-ultra" style="height:300px;">
+                        <img src="Aether Ultra.jpg" alt="Aether Ultra">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-number">03 / 03</div>
+                        <h3>Aether Ultra</h3>
+                        <p>Puncak inovasi Aetherian. Menggabungkan seluruh fitur First Aether (audio musik premium) dan Aether Sport (sensor biometrik lengkap), ditambah: driver planar magnetik 14mm, chip AI FuyEngine onboard, asisten suara FuyAI, ANC adaptif generasi terbaru, konektivitas multipoint 3 perangkat, baterai 48 jam, casing titanium grade 5, dan charging nirkabel Qi.</p>
+                        <div class="product-footer">
+                            <div class="price"><sub>Rp&nbsp;</sub>12.000.000</div>
+                            <button class="btn-buy" onclick="showPage('purchase');selectProduct('ultra')">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-card reveal">
+                <h3>📋 Perbandingan Spesifikasi</h3>
+                <div style="overflow-x:auto;">
+                    <table class="spec-table">
+                        <tr class="spec-header">
+                            <td style="color:var(--navy)">Fitur</td>
+                            <td class="spec-cell-first">First Aether</td>
+                            <td class="spec-cell-sport">Aether Sport</td>
+                            <td class="spec-cell-ultra">Aether Ultra</td>
+                        </tr>
+                        <tr><td class="spec-label">Driver</td><td>Dinamis 12mm</td><td>Dinamis 12mm + BA</td><td>Planar Magnetik 14mm ✦</td></tr>
+                        <tr><td class="spec-label">Baterai Total</td><td>30 jam</td><td>36 jam</td><td>48 jam ✦</td></tr>
+                        <tr><td class="spec-label">Audio Codec</td><td>LDAC / aptX HD</td><td>LDAC / aptX</td><td>LDAC / aptX Lossless ✦</td></tr>
+                        <tr><td class="spec-label">ANC</td><td>Pasif</td><td>✅ ANC Aktif</td><td>✅ ANC Adaptif ✦</td></tr>
+                        <tr><td class="spec-label">Sensor Biometrik</td><td>—</td><td>✅ HR + SpO2 + Kalori</td><td>✅ Ultra Lengkap ✦</td></tr>
+                        <tr><td class="spec-label">Konektivitas</td><td>BT 5.3 (1 perangkat)</td><td>BT 5.3 (2 perangkat)</td><td>BT 5.4 Multipoint 3 ✦</td></tr>
+                        <tr><td class="spec-label">AI Onboard</td><td>—</td><td>—</td><td>✅ FuyAI ✦</td></tr>
+                        <tr><td class="spec-label">Material Casing</td><td>Aluminium</td><td>Polimer Karbon</td><td>Titanium Grade 5 ✦</td></tr>
+                        <tr><td class="spec-label">Charging</td><td>USB-C</td><td>USB-C</td><td>USB-C + Wireless Qi ✦</td></tr>
+                        <tr>
+                            <td class="spec-label" style="font-weight:700;">Harga</td>
+                            <td style="font-weight:800;color:#0f3460;font-family:'Cormorant Garamond',serif;font-size:18px;">Rp 8.000.000</td>
+                            <td style="font-weight:800;color:#1a6b3a;font-family:'Cormorant Garamond',serif;font-size:18px;">Rp 10.000.000</td>
+                            <td style="font-weight:800;color:var(--crimson-bright);font-family:'Cormorant Garamond',serif;font-size:18px;">Rp 12.000.000</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="container">
+            <div class="footer-bottom" style="border:none;padding:30px 0;justify-content:center;">
+                <p>&copy; 2026 <span class="footer-gold-mark">FuyTech</span>. Hak Cipta Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- ====== ABOUT PAGE ====== -->
+<div id="page-about-page" class="page">
+    <div class="page-hero">
+        <div class="container">
+            <div class="page-hero-line reveal"></div>
+            <h1 class="reveal">Tentang <em>Aetherian</em></h1>
+            <p class="reveal reveal-delay-1">Merevolusi industri audio dengan inovasi berkelanjutan.</p>
+        </div>
+    </div>
+    <div class="page-body">
+        <div class="container">
+            <div class="about-content" style="margin-bottom:80px;">
+                <div class="about-img-wrap reveal" style="height:400px;">
+                    <div class="about-img-frame"></div>
+                    <div class="about-img">
+                        <img src="IMG-20260504-WA0081 (1).jpg" alt="FuyTech Team">
+                    </div>
+                </div>
+                <div class="about-text reveal reveal-delay-2">
+                    <div class="section-eyebrow"><div class="eyebrow-line"></div><span class="eyebrow-text">Visi & Misi</span></div>
+                    <h2 class="section-title" style="font-size:36px;">Kami Membangun<br><em>Masa Depan Audio</em></h2>
+                    <p>FuyTech didirikan pada tahun 2020 dengan visi untuk menjadi produsen TWS earbuds terdepan di Asia Tenggara. Kami percaya teknologi audio adalah kunci untuk membuka potensi terbaik setiap individu.</p>
+                    <p>Dengan fasilitas produksi di Batam dan pusat riset di Jakarta, kami mengembangkan perangkat yang tidak hanya canggih, tetapi juga relevan untuk kebutuhan nyata masyarakat Indonesia dan regional.</p>
+                    <div class="stats" style="grid-template-columns:repeat(3,1fr);">
+                        <div class="stat"><span class="stat-num">20<em>20</em></span><span class="stat-label">Tahun Berdiri</span></div>
+                        <div class="stat"><span class="stat-num">500<em>+</em></span><span class="stat-label">Karyawan</span></div>
+                        <div class="stat"><span class="stat-num">15</span><span class="stat-label">Negara Pemasaran</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align:center;margin-bottom:60px;" class="reveal">
+                <div class="section-eyebrow" style="justify-content:center;"><div class="eyebrow-line"></div><span class="eyebrow-text">Nilai-Nilai Kami</span><div class="eyebrow-line"></div></div>
+                <h2 class="section-title">Komitmen <em>Kami</em></h2>
+            </div>
+            <div class="features-grid" style="background:rgba(13,27,42,0.06);">
+                <div class="feature-card reveal reveal-delay-1" style="background:var(--white);border:1px solid #ede8df;">
+                    <div class="feature-num" style="color:rgba(13,27,42,0.06)">01</div>
+                    <div class="feature-icon-wrap" style="border-color:rgba(13,27,42,0.1);">🚀</div>
+                    <h3 style="color:var(--navy)">Inovasi Tanpa Henti</h3>
+                    <p style="color:var(--text-mid)">Kami terus mendorong batas teknologi untuk menghadirkan solusi TWS earbuds terbaik.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-2" style="background:var(--white);border:1px solid #ede8df;">
+                    <div class="feature-num" style="color:rgba(13,27,42,0.06)">02</div>
+                    <div class="feature-icon-wrap" style="border-color:rgba(13,27,42,0.1);">🤝</div>
+                    <h3 style="color:var(--navy)">Kemitraan Strategis</h3>
+                    <p style="color:var(--text-mid)">Berkolaborasi dengan platform musik dan kesehatan global untuk integrasi optimal.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-3" style="background:var(--white);border:1px solid #ede8df;">
+                    <div class="feature-num" style="color:rgba(13,27,42,0.06)">03</div>
+                    <div class="feature-icon-wrap" style="border-color:rgba(13,27,42,0.1);">🌱</div>
+                    <h3 style="color:var(--navy)">Berkelanjutan</h3>
+                    <p style="color:var(--text-mid)">Komitmen pada manufaktur ramah lingkungan dan packaging daur ulang.</p>
+                </div>
+                <div class="feature-card reveal reveal-delay-4" style="background:var(--white);border:1px solid #ede8df;">
+                    <div class="feature-num" style="color:rgba(13,27,42,0.06)">04</div>
+                    <div class="feature-icon-wrap" style="border-color:rgba(13,27,42,0.1);">🏆</div>
+                    <h3 style="color:var(--navy)">Kualitas Premium</h3>
+                    <p style="color:var(--text-mid)">Setiap produk melewati 200+ titik quality control sebelum sampai ke tangan Anda.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="container">
+            <div class="footer-bottom" style="border:none;padding:30px 0;justify-content:center;">
+                <p>&copy; 2026 <span class="footer-gold-mark">Aetherian</span>. Hak Cipta Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- ====== PURCHASE PAGE ====== -->
+<div id="page-purchase" class="page">
+    <div class="page-hero">
+        <div class="container">
+            <div class="page-hero-line reveal"></div>
+            <h1 class="reveal">🛒 Pembelian <em>Produk</em></h1>
+            <p class="reveal reveal-delay-1">Pilih produk dan metode pembayaran yang sesuai dengan kebutuhan Anda.</p>
+        </div>
+    </div>
+    <div class="page-body">
+        <div class="container">
+            <div class="purchase-layout">
+                <!-- LEFT -->
+                <div>
+                    <div class="page-card reveal" style="margin-bottom:20px;">
+                        <h3>📦 Pilih Produk</h3>
+                        <div class="purchase-product-list">
+                            <div class="purchase-product-item selected" id="item-first" onclick="selectProduct('first')">
+                                <div class="item-img" style="background:linear-gradient(135deg,#0d1b2a,#0f3460);">
+                                    <img src="First Aether.jpg" alt="First Aether">
+                                </div>
+                                <div class="item-details">
+                                    <h4>First Aether</h4>
+                                    <p>Driver 12mm | BT 5.3 Lossless | 30 Jam Baterai</p>
+                                </div>
+                                <div class="item-price">Rp 8.000.000</div>
+                                <div class="item-radio" id="radio-first"></div>
+                            </div>
+                            <div class="purchase-product-item" id="item-sport" onclick="selectProduct('sport')">
+                                <div class="item-img" style="background:linear-gradient(135deg,#0a2a14,#1e6b40);">
+                                    <img src="Aether Sport.jpg" alt="Aether Sport">
+                                </div>
+                                <div class="item-details">
+                                    <h4>Aether Sport</h4>
+                                    <p>HR + SpO2 + ANC | IPX55 | 36 Jam Baterai</p>
+                                </div>
+                                <div class="item-price">Rp 10.000.000</div>
+                                <div class="item-radio" id="radio-sport"></div>
+                            </div>
+                            <div class="purchase-product-item" id="item-ultra" onclick="selectProduct('ultra')">
+                                <div class="item-img" style="background:linear-gradient(135deg,#1a0508,#8b1a2e);">
+                                    <img src="Aether Ultra.jpg" alt="Aether Ultra">
+                                </div>
+                                <div class="item-details">
+                                    <h4>Aether Ultra</h4>
+                                    <p>Planar 14mm | FuyAI | Multipoint 3 | 48 Jam</p>
+                                </div>
+                                <div class="item-price">Rp 12.000.000</div>
+                                <div class="item-radio" id="radio-ultra"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page-card reveal reveal-delay-1" style="margin-bottom:20px;">
+                        <div class="qty-section">
+                            <h3>Jumlah</h3>
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                                <span class="qty-display" id="qtyDisplay">1</span>
+                                <button class="qty-btn" onclick="changeQty(1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page-card reveal reveal-delay-2">
+                        <h3>👤 Data Pemesan</h3>
+                        <div style="display:grid;gap:18px;margin-top:8px;">
+                            <div class="form-group">
+                                <label>Nama Lengkap</label>
+                                <input type="text" id="custName" class="form-input" placeholder="Masukkan nama lengkap">
+                            </div>
+                            <div class="form-group">
+                                <label>Nomor HP / WhatsApp</label>
+                                <input type="text" id="custPhone" class="form-input" placeholder="Contoh: 08123456789">
+                            </div>
+                            <div class="form-group">
+                                <label>Alamat Pengiriman</label>
+                                <textarea id="custAddress" class="form-input" rows="3" placeholder="Masukkan alamat lengkap..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div>
+                    <div class="order-summary reveal reveal-delay-1">
+                        <h3>🧾 Ringkasan Pesanan</h3>
+                        <div class="order-line">
+                            <span id="summaryProduct">First Aether</span>
+                            <span id="summaryProductPrice">Rp 8.000.000</span>
+                        </div>
+                        <div class="order-line">
+                            <span>Jumlah</span>
+                            <span id="summaryQty">× 1</span>
+                        </div>
+                        <div class="order-line">
+                            <span>Ongkos Kirim</span>
+                            <span style="color:#4CAF50;">Gratis</span>
+                        </div>
+                        <div class="order-line">
+                            <span>Garansi</span>
+                            <span style="color:var(--gold);">2 Tahun ✓</span>
+                        </div>
+                        <div class="order-line total">
+                            <span>Total</span>
+                            <span class="order-total-price" id="summaryTotal">Rp 8.000.000</span>
+                        </div>
+
+                        <div class="payment-section">
+                            <h4>Metode Pembayaran</h4>
+                            <div class="payment-methods">
+                                <div class="payment-method selected" id="pm-whatsapp" onclick="selectPayment('whatsapp')">
+                                    <div class="pm-icon whatsapp">💬</div>
+                                    <div class="pm-info"><strong>WhatsApp</strong><span>Chat langsung, proses cepat</span></div>
+                                    <div class="pm-radio" id="pmr-whatsapp"></div>
+                                </div>
+                                <div class="payment-method" id="pm-tokopedia" onclick="selectPayment('tokopedia')">
+                                    <div class="pm-icon tokopedia">🟢</div>
+                                    <div class="pm-info"><strong>Tokopedia</strong><span>Belanja aman dengan Tokopedia</span></div>
+                                    <div class="pm-radio" id="pmr-tokopedia"></div>
+                                </div>
+                                <div class="payment-method" id="pm-shopee" onclick="selectPayment('shopee')">
+                                    <div class="pm-icon shopee">🛒</div>
+                                    <div class="pm-info"><strong>Shopee</strong><span>Gratis ongkir + Shopee Guarantee</span></div>
+                                    <div class="pm-radio" id="pmr-shopee"></div>
+                                </div>
+                                <div class="payment-method" id="pm-instagram" onclick="selectPayment('instagram')">
+                                    <div class="pm-icon instagram">📸</div>
+                                    <div class="pm-info"><strong>Instagram DM</strong><span>Order via Instagram kami</span></div>
+                                    <div class="pm-radio" id="pmr-instagram"></div>
+                                </div>
+                                <div class="payment-method" id="pm-transfer" onclick="selectPayment('transfer')">
+                                    <div class="pm-icon transfer">🏦</div>
+                                    <div class="pm-info"><strong>Transfer Bank</strong><span>BCA / BNI / Mandiri / BRI</span></div>
+                                    <div class="pm-radio" id="pmr-transfer"></div>
+                                </div>
+                                <div class="payment-method" id="pm-cod" onclick="selectPayment('cod')">
+                                    <div class="pm-icon cod">💰</div>
+                                    <div class="pm-info"><strong>COD (Bayar di Tempat)</strong><span>Tersedia untuk Jabodetabek</span></div>
+                                    <div class="pm-radio" id="pmr-cod"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="checkout-btn" onclick="processOrder()">
+                            <span>⚡</span>
+                            <span id="checkoutBtnText">Pesan via WhatsApp</span>
+                        </button>
+
+                        <div class="guarantee-badges">
+                            <div class="badge">🔒 Aman</div>
+                            <div class="badge">✅ Garansi 2 Tahun</div>
+                            <div class="badge">🚀 Gratis Ongkir</div>
+                            <div class="badge">↩️ 30 Hari Return</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="container">
+            <div class="footer-bottom" style="border:none;padding:30px 0;justify-content:center;">
+                <p>&copy; 2026 <span class="footer-gold-mark">Aetherian</span>. Hak Cipta Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- ====== MODAL ====== -->
+<div class="modal-overlay" id="successModal">
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon">✅</div>
+        <h2 id="modalTitle">Pesanan Diterima!</h2>
+        <p id="modalDesc">Terima kasih telah memesan produk FuyTech.</p>
+        <div class="modal-order-info" id="modalOrderInfo"></div>
+        <div class="modal-redirect-info" id="modalRedirectInfo"></div>
+        <button class="modal-close-btn" id="modalActionBtn" onclick="closeModal()">Tutup</button>
+    </div>
+</div>
+
+<script>
+// ====== LOADING ======
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('loadScreen').classList.add('hidden');
+    }, 2400);
+});
+
+// ====== CURSOR ======
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let ringX = 0, ringY = 0, dotX = 0, dotY = 0;
+
+document.addEventListener('mousemove', (e) => {
+    dotX = e.clientX; dotY = e.clientY;
+});
+
+(function animCursor() {
+    ringX += (dotX - ringX) * 0.12;
+    ringY += (dotY - ringY) * 0.12;
+    if (dot) { dot.style.left = dotX + 'px'; dot.style.top = dotY + 'px'; }
+    if (ring) { ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px'; }
+    requestAnimationFrame(animCursor);
+})();
+
+document.querySelectorAll('button, a, .product-card, .feature-card, .payment-method, .purchase-product-item').forEach(el => {
+    el.addEventListener('mouseenter', () => ring && ring.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => ring && ring.classList.remove('hovering'));
+});
+
+// ====== PARTICLES ======
+function createParticles() {
+    const container = document.getElementById('particles');
+    if (!container) return;
+    for (let i = 0; i < 50; i++) {
+        const p = document.createElement('div');
+        p.className = 'hero-particle';
+        p.style.cssText = `
+            left: ${Math.random()*100}%;
+            width: ${1+Math.random()*3}px;
+            height: ${1+Math.random()*3}px;
+            animation-delay: ${Math.random()*20}s;
+            animation-duration: ${15+Math.random()*12}s;
+        `;
+        container.appendChild(p);
+    }
+}
+createParticles();
+
+// ====== NAVBAR SCROLL ======
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    checkReveal();
+});
+
+// ====== SCROLL REVEAL ======
+function checkReveal() {
+    document.querySelectorAll('.reveal').forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight - 80) {
+            el.classList.add('visible');
+        }
+    });
+}
+window.addEventListener('load', checkReveal);
+
+// ====== PAGE NAVIGATION ======
+function showPage(pageName) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + pageName);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === pageName);
+    });
+
+    document.getElementById('navButtons').classList.remove('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setTimeout(() => {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.remove('visible'));
+        checkReveal();
+        // Re-attach hover listeners after page swap
+        document.querySelectorAll('button, a, .product-card, .feature-card, .payment-method, .purchase-product-item').forEach(el => {
+            el.addEventListener('mouseenter', () => ring && ring.classList.add('hovering'));
+            el.addEventListener('mouseleave', () => ring && ring.classList.remove('hovering'));
+        });
+    }, 60);
+}
+
+// ====== MOBILE MENU ======
+function toggleMenu() {
+    document.getElementById('navButtons').classList.toggle('active');
+}
+
+// ====== TILT EFFECT ======
+document.querySelectorAll('.tilt-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const cx = rect.width / 2, cy = rect.height / 2;
+        const rotX = (y - cy) / cy * -6;
+        const rotY = (x - cx) / cx * 6;
+        card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+    });
+});
+
+// ====== PURCHASE LOGIC ======
+const products = {
+    first: { name: 'First Aether',  price: 8000000,  emoji: '🎵' },
+    sport: { name: 'Aether Sport',  price: 10000000, emoji: '🏃' },
+    ultra: { name: 'Aether Ultra',  price: 12000000, emoji: '👑' }
+};
+const paymentMethods = {
+    whatsapp:  { label: 'WhatsApp',       btnText: 'Pesan via WhatsApp',  icon: '💬' },
+    tokopedia: { label: 'Tokopedia',       btnText: 'Beli di Tokopedia',   icon: '🟢' },
+    shopee:    { label: 'Shopee',          btnText: 'Beli di Shopee',      icon: '🛒' },
+    instagram: { label: 'Instagram DM',    btnText: 'Order via Instagram', icon: '📸' },
+    transfer:  { label: 'Transfer Bank',   btnText: 'Konfirmasi Transfer', icon: '🏦' },
+    cod:       { label: 'COD',             btnText: 'Pesan COD',           icon: '💰' }
+};
+const contactLinks = {
+    whatsapp:  'https://wa.me/6282269433067',
+    tokopedia: 'https://www.tokopedia.com/',
+    shopee:    'https://shopee.co.id/',
+    instagram: 'https://www.instagram.com/aetheriantechnochip?igsh=MWpkcmRxY3FhYnFtNQ==',
+    transfer:  null, cod: null
+};
+
+let selectedProduct = 'first', selectedPayment = 'whatsapp', qty = 1;
+
+function selectProduct(key) {
+    selectedProduct = key;
+    document.querySelectorAll('.purchase-product-item').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.item-radio').forEach(el => el.innerHTML = '');
+    const el = document.getElementById('item-' + key);
+    if (el) el.classList.add('selected');
+    updateSummary();
+}
+function selectPayment(key) {
+    selectedPayment = key;
+    document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+    document.getElementById('pm-' + key).classList.add('selected');
+    document.getElementById('checkoutBtnText').textContent = paymentMethods[key].btnText;
+    updateSummary();
+}
+function changeQty(delta) {
+    qty = Math.max(1, Math.min(99, qty + delta));
+    document.getElementById('qtyDisplay').textContent = qty;
+    updateSummary();
+}
+function formatRupiah(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+function updateSummary() {
+    const prod = products[selectedProduct];
+    const total = prod.price * qty;
+    document.getElementById('summaryProduct').textContent = prod.name;
+    document.getElementById('summaryProductPrice').textContent = formatRupiah(prod.price);
+    document.getElementById('summaryQty').textContent = '× ' + qty;
+    document.getElementById('summaryTotal').textContent = formatRupiah(total);
+}
+
+function processOrder() {
+    const name    = document.getElementById('custName').value.trim();
+    const phone   = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+    if (!name || !phone || !address) {
+        alert('⚠️ Harap lengkapi data pemesan terlebih dahulu (Nama, Nomor HP, dan Alamat).');
+        return;
+    }
+    const prod = products[selectedProduct];
+    const pm   = paymentMethods[selectedPayment];
+    const total = prod.price * qty;
+    const link  = contactLinks[selectedPayment];
+
+    document.getElementById('modalIcon').textContent  = pm.icon;
+    document.getElementById('modalTitle').textContent = 'Pesanan Dikonfirmasi!';
+    document.getElementById('modalDesc').textContent  = `Terima kasih, ${name}! Pesanan Anda telah kami terima.`;
+    document.getElementById('modalOrderInfo').innerHTML = `
+        <p><strong>Produk:</strong> ${prod.name}</p>
+        <p><strong>Jumlah:</strong> ${qty} unit</p>
+        <p><strong>Total:</strong> <strong style="color:var(--gold)">${formatRupiah(total)}</strong></p>
+        <p><strong>Pembayaran:</strong> ${pm.label}</p>
+        <p><strong>Nama:</strong> ${name}</p>
+        <p><strong>HP:</strong> ${phone}</p>
+    `;
+
+    const modalBtn = document.getElementById('modalActionBtn');
+    if (link) {
+        let fullLink = link;
+        if (selectedPayment === 'whatsapp') {
+            const msg = encodeURIComponent(
+                `Halo FuyTech! 👋\n\nSaya ingin memesan:\n• Produk: ${prod.name}\n• Jumlah: ${qty} unit\n• Total: ${formatRupiah(total)}\n\nNama: ${name}\nHP: ${phone}\nAlamat: ${address}\n\nMohon konfirmasi pesanan saya. Terima kasih!`
+            );
+            fullLink = `${link}?text=${msg}`;
+        }
+        document.getElementById('modalRedirectInfo').innerHTML = `<strong>📲 Langkah selanjutnya:</strong> Klik tombol di bawah untuk melanjutkan ke ${pm.label}.`;
+        modalBtn.textContent = `Lanjut ke ${pm.label} →`;
+        modalBtn.onclick = () => { window.open(fullLink, '_blank'); closeModal(); };
+    } else if (selectedPayment === 'transfer') {
+        document.getElementById('modalRedirectInfo').innerHTML = `
+            <strong>🏦 Info Rekening FuyTech:</strong><br>
+            BCA: <strong>1234567890</strong> a.n. PT FuyTech Indonesia<br>
+            BNI: <strong>0987654321</strong> a.n. PT FuyTech Indonesia<br><br>
+            Setelah transfer, kirim bukti ke WhatsApp kami.
+        `;
+        modalBtn.textContent = 'Konfirmasi via WhatsApp →';
+        modalBtn.onclick = () => {
+            const msg = encodeURIComponent(`Halo FuyTech! Saya sudah transfer untuk:\n• ${prod.name} x${qty}\n• Total: ${formatRupiah(total)}\n\nNama: ${name}\nHP: ${phone}`);
+            window.open(`${contactLinks.whatsapp}?text=${msg}`, '_blank');
+            closeModal();
+        };
+    } else {
+        document.getElementById('modalRedirectInfo').innerHTML = `<strong>📍 COD tersedia untuk Jabodetabek.</strong><br>Tim kami akan menghubungi Anda di nomor <strong>${phone}</strong> untuk konfirmasi jadwal pengiriman.`;
+        modalBtn.textContent = 'Oke, Mengerti!';
+        modalBtn.onclick = closeModal;
+    }
+
+    document.getElementById('successModal').classList.add('show');
+}
+function closeModal() {
+    document.getElementById('successModal').classList.remove('show');
+}
+document.getElementById('successModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+updateSummary();
+</script>
+</body>
+</html>
